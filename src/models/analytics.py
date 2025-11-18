@@ -5,6 +5,7 @@ Analytics and insight extraction models
 from typing import List, Optional, Dict, Any
 from pydantic import BaseModel, Field
 from datetime import datetime
+from enum import Enum
 import uuid
 
 
@@ -19,7 +20,7 @@ class Theme(BaseModel):
     representative_quotes: List[str] = Field(default_factory=list)
 
 
-class InsightType(str, Field):
+class InsightType(str, Enum):
     """Types of insights that can be extracted"""
     PAIN_POINT = "pain_point"
     OPPORTUNITY = "opportunity"
