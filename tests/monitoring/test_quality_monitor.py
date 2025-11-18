@@ -232,6 +232,9 @@ class TestQualityReport:
             avg_completion_rate=0.92,
             avg_engagement_score=0.85,
             avg_response_quality=0.78,
+            trends={},
+            issues_detected=[],
+            recommendations=[],
         )
 
         assert report.overall_status == MetricStatus.HEALTHY
@@ -258,6 +261,9 @@ class TestQualityReport:
             avg_completion_rate=0.9,
             avg_engagement_score=0.85,
             avg_response_quality=0.8,
+            trends={},
+            issues_detected=[],
+            recommendations=[],
         )
 
         report_24h = QualityReport(
@@ -274,6 +280,9 @@ class TestQualityReport:
             avg_completion_rate=0.92,
             avg_engagement_score=0.85,
             avg_response_quality=0.78,
+            trends={},
+            issues_detected=[],
+            recommendations=[],
         )
 
         assert report_1h.time_window == timedelta(hours=1)
@@ -296,6 +305,9 @@ class TestQualityReport:
             avg_completion_rate=1.0,
             avg_engagement_score=0.9,
             avg_response_quality=0.9,
+            trends={},
+            issues_detected=[],
+            recommendations=[],
         )
 
         report_degraded = QualityReport(
@@ -312,6 +324,9 @@ class TestQualityReport:
             avg_completion_rate=0.7,
             avg_engagement_score=0.6,
             avg_response_quality=0.65,
+            trends={},
+            issues_detected=[],
+            recommendations=[],
         )
 
         assert report_healthy.overall_status == MetricStatus.HEALTHY

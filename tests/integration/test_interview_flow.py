@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, MagicMock
 from datetime import datetime
 from uuid import uuid4
 
-from src.models.call_guide import CallGuide, CallGuideSection, Question
+from src.models.call_guide import CallGuide, Section, Question
 from src.models.interview import Interview, InterviewStatus
 from src.intelligence.llm_provider import MockLLMProvider
 from src.voice_engine.stt import MockSTT
@@ -22,35 +22,30 @@ class TestInterviewFlow:
         """Create a sample call guide"""
         questions = [
             Question(
-                question_id=str(uuid4()),
                 text="How satisfied are you with our product?",
+                type="open",
                 required=True,
             ),
             Question(
-                question_id=str(uuid4()),
                 text="What features do you use most?",
+                type="open",
                 required=True,
             ),
         ]
 
-        section = CallGuideSection(
-            section_id=str(uuid4()),
-            name="Product Feedback",
-            description="Gather product feedback",
+        section = Section(
+            section_name="Product Feedback",
+            objective="Gather product feedback",
             questions=questions,
             order=1,
         )
 
         return CallGuide(
-            call_guide_id=str(uuid4()),
             name="Product Feedback Interview",
             version="1.0",
             research_objective="Understand user satisfaction",
             sections=[section],
-            opening_script="Hello, thank you for your time.",
-            closing_script="Thank you for your feedback.",
-            consent_script="Do you consent to this interview?",
-            estimated_duration=15,
+            estimated_duration_minutes=15,
         )
 
     @pytest.fixture
@@ -58,10 +53,10 @@ class TestInterviewFlow:
         """Create a sample interview"""
         return Interview(
             interview_id=str(uuid4()),
-            call_guide_id=sample_call_guide.call_guide_id,
-            call_guide_version=sample_call_guide.version,
+            call_guide_id=sample_call_guide.guide_id,
             respondent_id=str(uuid4()),
             respondent_name="Test User",
+            respondent_phone="+1234567890",
             respondent_email="test@example.com",
             status=InterviewStatus.SCHEDULED,
             scheduled_at=datetime.utcnow(),
@@ -98,7 +93,7 @@ class TestInterviewFlow:
 
         # Verify interview setup
         assert sample_interview.status == InterviewStatus.SCHEDULED
-        assert sample_interview.call_guide_id == sample_call_guide.call_guide_id
+        assert sample_interview.call_guide_id == sample_call_guide.guide_id
 
     @pytest.mark.asyncio
     async def test_interview_state_transitions(self, sample_interview):
@@ -128,8 +123,8 @@ class TestInterviewFlow:
 
         response1 = InterviewResponse(
             interview_id=sample_interview.interview_id,
-            question_id=question.question_id,
-            section_name=sample_call_guide.sections[0].name,
+            question_id=question.id,
+            section_name=sample_call_guide.sections[0].section_name,
             question_text=question.text,
             response_text="I'm very satisfied with the product.",
             sentiment=ResponseSentiment.POSITIVE,

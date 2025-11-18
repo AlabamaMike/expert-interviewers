@@ -89,7 +89,7 @@ class TestDeepgramSTT:
 
     def test_deepgram_initialization(self):
         """Test Deepgram STT initialization"""
-        with patch("src.voice_engine.stt.Deepgram") as mock_deepgram:
+        with patch("src.voice_engine.stt.DeepgramClient") as mock_deepgram:
             stt = DeepgramSTT(api_key="test_api_key", model="nova-2")
 
             assert stt.api_key == "test_api_key"
@@ -98,7 +98,7 @@ class TestDeepgramSTT:
 
     def test_deepgram_default_model(self):
         """Test Deepgram with default model"""
-        with patch("src.voice_engine.stt.Deepgram"):
+        with patch("src.voice_engine.stt.DeepgramClient"):
             stt = DeepgramSTT(api_key="test_api_key")
             assert stt.model == "nova-2"
 
@@ -125,7 +125,7 @@ class TestDeepgramSTT:
             "metadata": {"duration": 5.2},
         }
 
-        with patch("src.voice_engine.stt.Deepgram") as mock_deepgram_class:
+        with patch("src.voice_engine.stt.DeepgramClient") as mock_deepgram_class:
             # Setup mock
             mock_client = MagicMock()
             mock_deepgram_class.return_value = mock_client
@@ -146,7 +146,7 @@ class TestDeepgramSTT:
     @pytest.mark.asyncio
     async def test_deepgram_transcribe_file_error(self):
         """Test Deepgram file transcription error handling"""
-        with patch("src.voice_engine.stt.Deepgram") as mock_deepgram_class:
+        with patch("src.voice_engine.stt.DeepgramClient") as mock_deepgram_class:
             mock_client = MagicMock()
             mock_deepgram_class.return_value = mock_client
             mock_client.transcription.prerecorded = AsyncMock(
@@ -164,7 +164,7 @@ class TestDeepgramSTT:
     async def test_deepgram_transcribe_stream(self):
         """Test Deepgram streaming transcription"""
         # This is a complex integration test - simplified for unit testing
-        with patch("src.voice_engine.stt.Deepgram") as mock_deepgram_class:
+        with patch("src.voice_engine.stt.DeepgramClient") as mock_deepgram_class:
             # Setup complex mock for streaming
             mock_client = MagicMock()
             mock_deepgram_class.return_value = mock_client
@@ -208,7 +208,7 @@ class TestSTTFactory:
 
     def test_create_deepgram_stt(self):
         """Test creating Deepgram STT provider"""
-        with patch("src.voice_engine.stt.Deepgram"):
+        with patch("src.voice_engine.stt.DeepgramClient"):
             stt = create_stt_provider(
                 provider="deepgram", api_key="test_key", model="nova-2"
             )
@@ -228,7 +228,7 @@ class TestSTTFactory:
 
     def test_create_deepgram_with_kwargs(self):
         """Test creating Deepgram with additional kwargs"""
-        with patch("src.voice_engine.stt.Deepgram"):
+        with patch("src.voice_engine.stt.DeepgramClient"):
             stt = create_stt_provider(
                 provider="deepgram",
                 api_key="test_key",
