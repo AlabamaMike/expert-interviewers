@@ -6,7 +6,7 @@ from abc import ABC, abstractmethod
 from typing import Optional, Dict, Any, AsyncGenerator
 from dataclasses import dataclass
 import asyncio
-from deepgram import Deepgram
+from deepgram import DeepgramClient, PrerecordedOptions, LiveOptions
 import logging
 
 logger = logging.getLogger(__name__)
@@ -68,7 +68,7 @@ class DeepgramSTT(STTProvider):
         """
         self.api_key = api_key
         self.model = model
-        self.client = Deepgram(api_key)
+        self.client = DeepgramClient(api_key)
         logger.info(f"Initialized Deepgram STT with model: {model}")
 
     async def transcribe_stream(
@@ -84,43 +84,46 @@ class DeepgramSTT(STTProvider):
             TranscriptionResult objects for interim and final results
         """
         try:
-            # Configure streaming options
-            options = {
-                "punctuate": True,
-                "interim_results": True,
-                "language": "en",
-                "model": self.model,
-                "smart_format": True,
-            }
+            # Configure streaming options using new API
+            options = LiveOptions(
+                punctuate=True,
+                interim_results=True,
+                language="en",
+                model=self.model,
+                smart_format=True,
+            )
 
-            # Create live transcription connection
-            deepgram_connection = await self.client.transcription.live(options)
+            # Create live transcription connection using new API
+            deepgram_connection = self.client.listen.asynclive.v("1")
 
             # Buffer for collecting results
             result_queue = asyncio.Queue()
 
-            def on_message(result):
+            async def on_message(self_inner, result, **kwargs):
                 """Handle incoming transcription results"""
                 try:
-                    if result.get("is_final"):
-                        channel = result["channel"]
-                        alternative = channel["alternatives"][0]
+                    if hasattr(result, 'is_final') and result.is_final:
+                        channel = result.channel
+                        alternative = channel.alternatives[0]
 
                         transcription_result = TranscriptionResult(
-                            text=alternative["transcript"],
-                            confidence=alternative["confidence"],
-                            words=alternative.get("words", []),
+                            text=alternative.transcript,
+                            confidence=alternative.confidence,
+                            words=getattr(alternative, "words", []),
                             is_final=True,
-                            duration=result.get("duration"),
+                            duration=getattr(result, "duration", None),
                         )
-                        asyncio.create_task(result_queue.put(transcription_result))
+                        await result_queue.put(transcription_result)
                 except Exception as e:
                     logger.error(f"Error processing Deepgram message: {e}")
 
-            # Register message handler
-            deepgram_connection.registerHandler(
-                deepgram_connection.event.TRANSCRIPT_RECEIVED, on_message
-            )
+            # Register message handler using new API
+            deepgram_connection.on("Results", on_message)
+
+            # Start the connection
+            if await deepgram_connection.start(options) is False:
+                logger.error("Failed to start Deepgram connection")
+                raise Exception("Failed to start Deepgram connection")
 
             # Start processing audio stream
             async def send_audio():
@@ -162,27 +165,32 @@ class DeepgramSTT(STTProvider):
             with open(audio_file_path, "rb") as audio_file:
                 audio_data = audio_file.read()
 
-            options = {
-                "punctuate": True,
-                "language": "en",
-                "model": self.model,
-                "smart_format": True,
-            }
-
-            response = await self.client.transcription.prerecorded(
-                {"buffer": audio_data, "mimetype": "audio/wav"}, options
+            # Configure prerecorded options using new API
+            options = PrerecordedOptions(
+                punctuate=True,
+                language="en",
+                model=self.model,
+                smart_format=True,
             )
 
-            # Extract result
-            channel = response["results"]["channels"][0]
-            alternative = channel["alternatives"][0]
+            # Use new API for prerecorded transcription
+            from deepgram import FileSource
+            payload = FileSource(audio_data)
+
+            response = await self.client.listen.asyncprerecorded.v("1").transcribe_file(
+                payload, options
+            )
+
+            # Extract result using new response structure
+            channel = response.results.channels[0]
+            alternative = channel.alternatives[0]
 
             return TranscriptionResult(
-                text=alternative["transcript"],
-                confidence=alternative["confidence"],
-                words=alternative.get("words", []),
+                text=alternative.transcript,
+                confidence=alternative.confidence,
+                words=getattr(alternative, "words", []),
                 is_final=True,
-                duration=response["metadata"].get("duration"),
+                duration=getattr(response.metadata, "duration", None),
             )
 
         except Exception as e:

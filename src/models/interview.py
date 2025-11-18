@@ -96,7 +96,7 @@ class EngagementMetrics(BaseModel):
 
 class QualityMetrics(BaseModel):
     """Quality metrics for the interview"""
-    completion_percentage: float = Field(ge=0.0, le=1.0)
+    completion_percentage: float = Field(default=0.0, ge=0.0, le=1.0)
     questions_asked: int = 0
     questions_answered: int = 0
     follow_ups_generated: int = 0

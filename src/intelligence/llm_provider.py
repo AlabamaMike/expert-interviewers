@@ -204,7 +204,7 @@ class MockLLMProvider(LLMProvider):
     ) -> LLMResponse:
         """Mock generation"""
         return LLMResponse(
-            content="This is a mock LLM response to: " + prompt[:50],
+            content="This is a mock LLM response to: " + prompt[:200],
             model="mock-model",
             tokens_used=100,
             finish_reason="stop",

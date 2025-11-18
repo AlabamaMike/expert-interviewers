@@ -229,7 +229,9 @@ class TestResponseAnalyzer:
         responses = [
             InterviewResponse(
                 response_id=str(uuid4()),
+                interview_id=str(uuid4()),
                 question_id=str(uuid4()),
+                section_name="Product Feedback",
                 question_text="How satisfied are you?",
                 response_text="Very satisfied",
                 response_audio_url="",
@@ -244,7 +246,9 @@ class TestResponseAnalyzer:
             ),
             InterviewResponse(
                 response_id=str(uuid4()),
+                interview_id=str(uuid4()),
                 question_id=str(uuid4()),
+                section_name="Product Feedback",
                 question_text="Would you recommend?",
                 response_text="Definitely!",
                 response_audio_url="",
@@ -281,7 +285,9 @@ class TestResponseAnalyzer:
         responses = [
             InterviewResponse(
                 response_id=str(uuid4()),
+                interview_id=str(uuid4()),
                 question_id=str(uuid4()),
+                section_name="Section 1",
                 question_text="Q1?",
                 response_text="A1",
                 response_audio_url="",
